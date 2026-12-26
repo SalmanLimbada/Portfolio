@@ -30,7 +30,7 @@ const PROJECTS = [
     name: "JobTrace",
     logo: "/logos/jobtrace.svg",
     logoAlt: "JobTrace logo",
-    live: "https://job-trace-web.vercel.app/",
+    live: "https://job-trace-web.vercel.app/?demo=1",
     github: "https://github.com/SalmanLimbada/JobTrace",
     summary:
       "Full-stack job tracker + Chrome extension cutting tracking time by 80% — Next.js, TypeScript, Supabase.",
@@ -238,7 +238,7 @@ export default function PortfolioContent({
                       rel="noreferrer"
                       className="hover:text-sky-300 transition-colors"
                     >
-                      live ↗
+                      live demo ↗
                     </a>
                     <a
                       href={project.github}
