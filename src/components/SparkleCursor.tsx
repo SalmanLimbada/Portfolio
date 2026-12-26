@@ -121,17 +121,17 @@ export default function SparkleCursor() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Scale spec count gently on smaller viewports
-      const count = width < 640 ? 48 : 84;
+      const count = width < 640 ? 75 : 140;
       specs = Array.from({ length: count }, () => {
         const depth = Math.random() * 0.75 + 0.25;
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          r: (Math.random() * 1.1 + 0.5) * depth + 0.3,
-          vx: (Math.random() - 0.5) * 0.2 * depth,
-          vy: (Math.random() - 0.5) * 0.2 * depth,
+          r: (Math.random() * 1.15 + 0.5) * depth + 0.3,
+          vx: (Math.random() - 0.5) * 0.22 * depth,
+          vy: (Math.random() - 0.5) * 0.22 * depth,
           depth,
-          baseA: (Math.random() * 0.34 + 0.16) * depth,
+          baseA: (Math.random() * 0.4 + 0.2) * depth,
           phase: Math.random() * TWO_PI,
         };
       });
