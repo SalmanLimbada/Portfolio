@@ -2,143 +2,177 @@
 
 import { useEffect, useRef } from "react";
 
-interface Sparkle {
+interface Spec {
   x: number;
   y: number;
   r: number;
   vx: number;
   vy: number;
+  depth: number;
   baseA: number;
-  glow: number;
-  twinklePhase: number;
+  phase: number;
 }
 
 const INTERACTIVE_SELECTOR = "a, button, [data-interactive]";
-const REPEL_RADIUS = 130;
+const PARALLAX_STRENGTH = 28;
+const TWO_PI = Math.PI * 2;
 
 export default function SparkleCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const isFinePointer = window.matchMedia("(pointer: fine)").matches;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mouse = { x: -9999, y: -9999, active: false };
 
-    // Pointer tracking
+    const targetOffset = { x: 0, y: 0 };
+    const currentOffset = { x: 0, y: 0 };
+    let lastHover = false;
+
     const onMove = (e: MouseEvent) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      mouse.active = true;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      targetOffset.x = -nx * PARALLAX_STRENGTH;
+      targetOffset.y = -ny * PARALLAX_STRENGTH;
+
       const el = cursorRef.current;
       if (el && isFinePointer) {
-        el.style.left = `${e.clientX}px`;
-        el.style.top = `${e.clientY}px`;
-        el.style.opacity = "1";
-        const target = e.target as HTMLElement | null;
-        el.dataset.hovering = target?.closest(INTERACTIVE_SELECTOR) ? "true" : "false";
+        el.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        if (el.style.opacity !== "1") el.style.opacity = "1";
+        const hovering = Boolean((e.target as HTMLElement | null)?.closest(INTERACTIVE_SELECTOR));
+        if (hovering !== lastHover) {
+          lastHover = hovering;
+          el.dataset.hovering = hovering ? "true" : "false";
+        }
       }
     };
 
     const onLeave = () => {
-      mouse.active = false;
+      targetOffset.x = 0;
+      targetOffset.y = 0;
       if (cursorRef.current) cursorRef.current.style.opacity = "0";
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("mouseleave", onLeave);
 
-    // Interactive drifting sparkles background
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
+    const ctx = canvas?.getContext("2d", { alpha: true });
     let frameId = 0;
-    let sparkles: Sparkle[] = [];
+    let width = 0;
+    let height = 0;
+    let specs: Spec[] = [];
 
-    const resize = () => {
-      if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      sparkles = Array.from({ length: 78 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.5 + 0.5,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: (Math.random() - 0.5) * 0.18,
-        baseA: Math.random() * 0.38 + 0.18,
-        glow: 0,
-        twinklePhase: Math.random() * Math.PI * 2,
-      }));
-    };
-
-    const draw = (t = 0) => {
+    const drawFrame = (t: number) => {
       if (!canvas || !ctx) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, width, height);
 
-      for (const s of sparkles) {
+      if (!reduceMotion) {
+        currentOffset.x += (targetOffset.x - currentOffset.x) * 0.075;
+        currentOffset.y += (targetOffset.y - currentOffset.y) * 0.075;
+
+        if (glowRef.current) {
+          const driftX = Math.sin(t * 0.00025) * 14 + currentOffset.x * 0.55;
+          const driftY = Math.cos(t * 0.0002) * 10 + currentOffset.y * 0.55;
+          glowRef.current.style.transform = `translate3d(${driftX.toFixed(1)}px, ${driftY.toFixed(1)}px, 0)`;
+        }
+      }
+
+      ctx.fillStyle = "#bae6fd";
+      for (let i = 0; i < specs.length; i++) {
+        const s = specs[i];
         if (!reduceMotion) {
           s.x += s.vx;
           s.y += s.vy;
         }
 
-        if (mouse.active && !reduceMotion) {
-          const dx = s.x - mouse.x;
-          const dy = s.y - mouse.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < REPEL_RADIUS && dist > 0.1) {
-            const push = (1 - dist / REPEL_RADIUS) * 2.2;
-            s.x += (dx / dist) * push;
-            s.y += (dy / dist) * push;
-            s.glow = Math.min(1, s.glow + 0.18);
-          } else {
-            s.glow = Math.max(0, s.glow - 0.04);
-          }
-        } else {
-          s.glow = Math.max(0, s.glow - 0.04);
-        }
+        if (s.x < -36) s.x = width + 36;
+        else if (s.x > width + 36) s.x = -36;
+        if (s.y < -36) s.y = height + 36;
+        else if (s.y > height + 36) s.y = -36;
 
-        if (s.x < -10) s.x = canvas.width + 10;
-        if (s.x > canvas.width + 10) s.x = -10;
-        if (s.y < -10) s.y = canvas.height + 10;
-        if (s.y > canvas.height + 10) s.y = -10;
-
+        const px = s.x + (reduceMotion ? 0 : currentOffset.x * s.depth);
+        const py = s.y + (reduceMotion ? 0 : currentOffset.y * s.depth);
         const twinkle = reduceMotion
           ? 1
-          : 0.8 + 0.2 * Math.sin(t * 0.0022 + s.twinklePhase);
-        const alpha = Math.min(1, s.baseA * twinkle + s.glow * 0.65);
-        const radius = s.r + s.glow * 1.4;
+          : 0.8 + 0.2 * Math.sin(t * 0.0018 + s.phase);
 
+        ctx.globalAlpha = s.baseA * twinkle;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, radius, 0, Math.PI * 2);
-        if (s.glow > 0.05) {
-          ctx.fillStyle = `rgba(125, 211, 252, ${alpha})`;
-          ctx.shadowBlur = 10 * s.glow;
-          ctx.shadowColor = "rgba(56, 189, 248, 0.85)";
-        } else {
-          ctx.fillStyle = `rgba(186, 230, 253, ${alpha})`;
-          ctx.shadowBlur = 0;
-        }
+        ctx.arc(px, py, s.r, 0, TWO_PI);
         ctx.fill();
       }
+      ctx.globalAlpha = 1;
+    };
 
-      ctx.shadowBlur = 0;
-      frameId = requestAnimationFrame(draw);
+    const tick = (t = 0) => {
+      drawFrame(t);
+      frameId = requestAnimationFrame(tick);
+    };
+
+    const resize = () => {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Scale spec count gently on smaller viewports
+      const count = width < 640 ? 48 : 84;
+      specs = Array.from({ length: count }, () => {
+        const depth = Math.random() * 0.75 + 0.25;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: (Math.random() * 1.1 + 0.5) * depth + 0.3,
+          vx: (Math.random() - 0.5) * 0.2 * depth,
+          vy: (Math.random() - 0.5) * 0.2 * depth,
+          depth,
+          baseA: (Math.random() * 0.34 + 0.16) * depth,
+          phase: Math.random() * TWO_PI,
+        };
+      });
+
+      if (reduceMotion) drawFrame(0);
+    };
+
+    const onVisibility = () => {
+      if (reduceMotion) return;
+      if (document.hidden) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      } else if (!frameId) {
+        frameId = requestAnimationFrame(tick);
+      }
     };
 
     resize();
     window.addEventListener("resize", resize);
-    frameId = requestAnimationFrame(draw);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    if (!reduceMotion) {
+      frameId = requestAnimationFrame(tick);
+    }
 
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseleave", onLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
   return (
     <>
-      <div className="ambient-glow fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
+      <div
+        ref={glowRef}
+        className="ambient-glow fixed -inset-8 pointer-events-none z-0 will-change-transform"
+        aria-hidden="true"
+      />
       <canvas
         ref={canvasRef}
         className="fixed inset-0 w-full h-full pointer-events-none z-0"
@@ -150,32 +184,12 @@ export default function SparkleCursor() {
         className="cursor-root fixed top-0 left-0 z-[9999] pointer-events-none opacity-0 hidden [@media(pointer:fine)]:block"
         aria-hidden="true"
       >
-        <div className="cursor-plus" />
-        <svg className="cursor-arrow" viewBox="0 0 32 32" fill="none">
-          <defs>
-            <clipPath id="portfolio-arrow-clip">
-              <path d="M5 4L27 17L15.5 18.2L5 28V4Z" />
-            </clipPath>
-          </defs>
+        <svg className="cursor-arrow" viewBox="0 0 24 24" fill="none">
           <path
-            d="M5 4L27 17L15.5 18.2L5 28V4Z"
-            fill="#0f172a"
-            stroke="#e2e8f0"
-            strokeWidth="2"
-            strokeLinejoin="miter"
-          />
-          <g clipPath="url(#portfolio-arrow-clip)">
-            <path d="M2 12L14 2L18 6L6 16Z" fill="#1e3a8a" />
-            <path d="M3 17L18 4.5L21 7.5L6 20Z" fill="#e0f2fe" />
-            <path d="M4 21L21 7L26 12L9 26Z" fill="#38bdf8" />
-            <path d="M5 25L24 10L26 12.2L7 27.2Z" fill="#e0f2fe" />
-            <path d="M6 27.5L25 12.5L29 19L10 31Z" fill="#6366f1" />
-          </g>
-          <path
-            d="M5 4L27 17L15.5 18.2L5 28V4Z"
-            stroke="#0b1120"
-            strokeWidth="1.2"
-            strokeLinejoin="miter"
+            className="cursor-arrow-fill"
+            d="M3 2L20 10.5L11.5 12.2L8 20L3 2Z"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
           />
         </svg>
       </div>

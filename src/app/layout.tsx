@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,10 +12,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Salman Limbada",
   description:
     "CS @ Ontario Tech University. Incoming Data Engineer Intern at TD Bank. Full-stack software engineering & data pipelines.",
+  openGraph: {
+    title: "Salman Limbada",
+    description:
+      "CS @ Ontario Tech University. Incoming Data Engineer Intern at TD Bank. Full-stack software engineering & data pipelines.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -26,9 +38,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased`}
     >
-      <body className="min-h-screen font-sans bg-[#0b1120] text-slate-100">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen font-sans bg-[#0b1120] text-slate-100"
+      >
         {children}
       </body>
     </html>
