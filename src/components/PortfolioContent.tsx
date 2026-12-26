@@ -81,7 +81,10 @@ export default function PortfolioContent({
                   height={18}
                   className="rounded-[3px] object-contain"
                 />
-                <span>Ontario Tech University</span>
+                <span>
+                  Ontario Tech University{" "}
+                  <span className="text-slate-500">&apos;28</span>
+                </span>
               </span>
               <span className="text-slate-600">·</span>
               <span>Toronto, ON</span>
