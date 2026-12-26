@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -46,6 +48,8 @@ export default function RootLayout({
         className="min-h-screen font-sans bg-[#0b1120] text-slate-100"
       >
         {children}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
