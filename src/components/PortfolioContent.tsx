@@ -65,7 +65,7 @@ export default function PortfolioContent({
   return (
     <main className="relative z-10 max-w-2xl mx-auto px-6 py-16 sm:py-20">
       {/* Header */}
-      <header className="pb-10">
+      <header className="pb-10 animate-fade-up" style={{ animationDelay: "0ms" }}>
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl font-semibold tracking-tight text-slate-50">
@@ -97,9 +97,9 @@ export default function PortfolioContent({
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
-              className="inline-flex items-center gap-1.5 hover:text-sky-300 transition-colors"
+              className="nav-link group/nav inline-flex items-center gap-1.5 hover:text-sky-300 transition-colors"
             >
-              <svg className="w-4 h-4 text-slate-200" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg className="w-4 h-4 text-slate-200 transition-transform duration-150 group-hover/nav:-translate-y-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.2.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
               </svg>
               <span>GitHub</span>
@@ -109,9 +109,9 @@ export default function PortfolioContent({
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"
-              className="inline-flex items-center gap-1.5 hover:text-sky-300 transition-colors"
+              className="nav-link group/nav inline-flex items-center gap-1.5 hover:text-sky-300 transition-colors"
             >
-              <svg className="w-4 h-4 rounded-[3px] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <svg className="w-4 h-4 rounded-[3px] shrink-0 transition-transform duration-150 group-hover/nav:-translate-y-0.5" viewBox="0 0 24 24" aria-hidden="true">
                 <rect width="24" height="24" rx="4" fill="#0A66C2" />
                 <path
                   fill="#ffffff"
@@ -125,9 +125,9 @@ export default function PortfolioContent({
               target="_blank"
               rel="noreferrer"
               aria-label="Resume"
-              className="inline-flex items-center gap-1.5 hover:text-sky-300 transition-colors"
+              className="nav-link group/nav inline-flex items-center gap-1.5 hover:text-sky-300 transition-colors"
             >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover/nav:-translate-y-0.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M6 3a2 2 0 0 1 2-2h6l5 5v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V3Z" fill="#e2e8f0" />
                 <path d="M14 1v4a1 1 0 0 0 1 1h4l-5-5Z" fill="#94a3b8" />
                 <rect x="9" y="10" width="7" height="1.6" rx="0.8" fill="#0f172a" />
@@ -140,23 +140,23 @@ export default function PortfolioContent({
               type="button"
               onClick={handleCopyEmail}
               aria-label={`Copy email ${EMAIL}`}
-              className={`group relative inline-flex items-center gap-1.5 transition-colors ${
+              className={`nav-link group/nav relative inline-flex items-center gap-1.5 transition-colors ${
                 copied ? "text-sky-300" : "hover:text-sky-300"
               }`}
             >
               {copied ? (
-                <svg className="w-4 h-4 text-sky-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="w-4 h-4 text-sky-300 shrink-0 transition-transform duration-150 group-hover/nav:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               ) : (
-                <svg className="w-4 h-4 text-slate-200 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg className="w-4 h-4 text-slate-200 shrink-0 transition-transform duration-150 group-hover/nav:-translate-y-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M4 4h16a2 2 0 0 1 2 2v.4l-10 6.25L2 6.4V6a2 2 0 0 1 2-2zm-2 4.75V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.75l-9.47 5.92a1 1 0 0 1-1.06 0L2 8.75z" />
                 </svg>
               )}
               <span>{copied ? "Copied!" : "Email"}</span>
               <span
                 role="tooltip"
-                className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-9 whitespace-nowrap rounded-md border border-slate-700/80 bg-[#0f172a]/95 px-2.5 py-1 text-[11px] font-mono text-slate-200 shadow-lg opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150"
+                className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 z-20 whitespace-nowrap rounded-md border border-slate-700/80 bg-[#0f172a]/95 px-2.5 py-1 text-[11px] font-mono text-slate-200 shadow-lg opacity-0 -translate-y-1 group-hover/nav:opacity-100 group-hover/nav:translate-y-0 transition-all duration-150"
               >
                 {copied ? "Copied to clipboard" : EMAIL}
               </span>
@@ -166,7 +166,10 @@ export default function PortfolioContent({
       </header>
 
       {/* Experience */}
-      <section className="py-9 border-t border-slate-800/80">
+      <section
+        className="py-9 border-t border-slate-800/80 animate-fade-up"
+        style={{ animationDelay: "90ms" }}
+      >
         <div className="font-mono text-[11px] uppercase tracking-widest text-sky-400 mb-6">
           Experience
         </div>
@@ -204,15 +207,24 @@ export default function PortfolioContent({
       </section>
 
       {/* Projects */}
-      <section className="py-9 border-t border-slate-800/80">
+      <section
+        className="py-9 border-t border-slate-800/80 animate-fade-up"
+        style={{ animationDelay: "180ms" }}
+      >
         <div className="font-mono text-[11px] uppercase tracking-widest text-sky-400 mb-6">
           {PROJECTS.length === 1 ? "Project" : "Projects"}
         </div>
 
         <div className="space-y-6">
           {PROJECTS.map((project) => (
-            <div key={project.name} className="flex items-start gap-4">
-              <div className="w-9 h-9 flex items-center justify-center shrink-0">
+            <div key={project.name} className="group/row flex items-start gap-4">
+              <a
+                href={project.live}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${project.name} live demo`}
+                className="w-9 h-9 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover/row:scale-105"
+              >
                 <Image
                   src={project.logo}
                   alt={project.logoAlt}
@@ -220,7 +232,7 @@ export default function PortfolioContent({
                   height={36}
                   className="w-9 h-9 object-contain"
                 />
-              </div>
+              </a>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                   <a
@@ -236,17 +248,23 @@ export default function PortfolioContent({
                       href={project.live}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-sky-300 transition-colors"
+                      className="group/link inline-flex items-center gap-0.5 hover:text-sky-300 transition-colors"
                     >
-                      live demo ↗
+                      <span>live demo</span>
+                      <span className="inline-block transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5">
+                        ↗
+                      </span>
                     </a>
                     <a
                       href={project.github}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-sky-300 transition-colors"
+                      className="group/link inline-flex items-center gap-0.5 hover:text-sky-300 transition-colors"
                     >
-                      github ↗
+                      <span>github</span>
+                      <span className="inline-block transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5">
+                        ↗
+                      </span>
                     </a>
                   </div>
                 </div>
@@ -260,7 +278,10 @@ export default function PortfolioContent({
       </section>
 
       {/* Live GitHub Contributions */}
-      <section className="pt-9 border-t border-slate-800/80">
+      <section
+        className="pt-9 border-t border-slate-800/80 animate-fade-up"
+        style={{ animationDelay: "270ms" }}
+      >
         <div className="font-mono text-[11px] uppercase tracking-widest text-sky-400 mb-5">
           Contributions
         </div>

@@ -21,6 +21,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://salmanlimbada.vercel.app"),
   title: "Salman Limbada",
   description:
     "CS @ Ontario Tech University. Incoming Data Engineer Intern at TD Bank. Full-stack software engineering & data pipelines.",
@@ -29,6 +30,12 @@ export const metadata: Metadata = {
     description:
       "CS @ Ontario Tech University. Incoming Data Engineer Intern at TD Bank. Full-stack software engineering & data pipelines.",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Salman Limbada",
+    description:
+      "CS @ Ontario Tech University. Incoming Data Engineer Intern at TD Bank. Full-stack software engineering & data pipelines.",
   },
 };
 
